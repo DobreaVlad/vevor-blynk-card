@@ -35,6 +35,18 @@ class VevorBlynkCard extends HTMLElement {
 
   getCardSize() { return 3; }
 
+  // Tell Lovelace Sections how much space this custom card normally needs.
+  // Without this metadata HA treats it as an unconstrained full-width card,
+  // which prevents placing multiple cards beside it in the same section.
+  getGridOptions() {
+    return {
+      columns: 6,
+      rows: 6,
+      min_columns: 3,
+      min_rows: 4,
+    };
+  }
+
   _render() {
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const main = this._hass?.states?.[this._config.main_temperature];
