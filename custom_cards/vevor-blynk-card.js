@@ -105,6 +105,9 @@ class VevorBlynkCard extends HTMLElement {
         .graph-block:last-of-type .graph { margin-bottom:0; }
         .graph-title { margin:0 0 4px; color:var(--secondary-text-color); font-size:.78rem; }
         .graph-axis { display:flex; justify-content:space-between; margin:-8px 0 12px; color:var(--secondary-text-color); font-size:.68rem; }
+        .graph-plot { display:flex; align-items:stretch; gap:6px; }
+        .graph-plot .graph { flex:1; width:auto; }
+        .graph-scale { display:flex; flex-direction:column; justify-content:space-between; padding:0 0 12px; color:var(--secondary-text-color); font-size:.68rem; white-space:nowrap; }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
@@ -201,7 +204,10 @@ class VevorBlynkCard extends HTMLElement {
     const opacity = Math.max(0, Math.min(1, Number.isFinite(Number(gradientStrength)) ? Number(gradientStrength) : 0.7));
     const timestamps = this._graphTimeLabels(history);
     const axis = timestamps.map((time) => `<span>${this._esc(time)}</span>`).join('');
-    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div><div class="graph-axis">${axis}</div></div>`;
+    const unit = fallbackState?.attributes?.unit_of_measurement || '';
+    const scale = `<div class="graph-scale"><span>${max.toFixed(0)} ${this._esc(unit)}</span><span>${min.toFixed(0)} ${this._esc(unit)}</span></div>`;
+    const graphMarkup = `<div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
+    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${graphMarkup}${scale}</div><div class="graph-axis">${axis}</div></div>`;
   }
 
   _graphTimeLabels(history) {
