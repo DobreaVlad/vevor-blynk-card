@@ -185,8 +185,9 @@ class VevorBlynkCard extends HTMLElement {
       values = [values[0], values[0]];
     }
     if (values.length < 2) return '';
-    const min = 10;
-    const max = 30;
+    let min = Math.floor(Math.min(...values));
+    let max = Math.ceil(Math.max(...values));
+    if (min === max) { min -= 1; max += 1; }
     const points = values.map((value, index) => {
       const x = values.length === 1 ? 0 : (index / (values.length - 1)) * 300;
       const y = 76 - (Math.max(min, Math.min(max, value)) - min) / (max - min) * 68;
