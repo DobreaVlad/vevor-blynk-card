@@ -353,8 +353,10 @@ class VevorFuelBurnerCard extends HTMLElement {
         .header ha-icon { color:var(--accent-color); }
         .power { margin-left:auto; min-width:64px; height:32px; border:0; border-radius:999px; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .power.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
-        .metrics { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-        .metric { padding:12px; border-radius:12px; background:var(--secondary-background-color); }
+        .metrics { display:grid; gap:8px; }
+        .metric { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--secondary-background-color); }
+        .metric ha-icon { color:var(--accent-color); flex:0 0 auto; }
+        .metric .label { flex:1; }
         .label { color:var(--secondary-text-color); font-size:.8rem; }
         .value { color:var(--primary-text-color); font-size:1.35rem; font-weight:600; margin-top:5px; }
         .speed { margin-top:12px; justify-content:space-between; }
@@ -368,9 +370,9 @@ class VevorFuelBurnerCard extends HTMLElement {
       <ha-card><div class="wrap">
         <div class="header"><ha-icon icon="mdi:fire"></ha-icon><span>${this._esc(this._config.name)}</span><button class="power ${isOn ? 'on' : ''}" data-action="power">${isOn ? 'On' : 'Off'}</button></div>
         <div class="metrics">
-          <div class="metric"><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
-          <div class="metric"><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
-          <div class="metric"><div class="label">Combustion temperature</div><div class="value">${display(combustion)}</div></div>
+          <div class="metric"><ha-icon icon="mdi:gas-station"></ha-icon><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
+          <div class="metric"><ha-icon icon="mdi:fuel"></ha-icon><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
+          <div class="metric"><ha-icon icon="mdi:thermometer-high"></ha-icon><div class="label">Combustion temperature</div><div class="value">${display(combustion)}</div></div>
         </div>
         <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
       </div></ha-card>`;
