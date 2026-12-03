@@ -116,7 +116,7 @@ class VevorBlynkCard extends HTMLElement {
         .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .heater-indicator.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .heater-indicator ha-icon { --mdc-icon-size:20px; }
-        .target-controls { display:flex; justify-content:center; gap:8px; margin-top:7px; }
+        .target-controls { display:flex; justify-content:space-between; width:150px; margin:7px auto 0; }
         .target-controls button { min-width:38px; height:34px; font-size:1.25rem; }
         .manual-toggle { display:flex; justify-content:center; gap:6px; margin-top:10px; }
         .manual-toggle button { min-width:58px; height:34px; padding:0 12px; font-size:.88rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
