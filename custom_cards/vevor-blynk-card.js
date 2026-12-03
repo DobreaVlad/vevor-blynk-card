@@ -297,7 +297,120 @@ class VevorBlynkCardEditor extends HTMLElement {
   }
 }
 
+class VevorFuelBurnerCard extends HTMLElement {
+  static getConfigElement() { return document.createElement('vevor-fuel-burner-card-editor'); }
+
+  static getStubConfig() {
+    return {
+      name: 'Vevor fuel burner',
+      power: 'switch.vevor_diesel_heater_power',
+      consumption: 'sensor.vevor_diesel_heater_fuel_consumption',
+      fuel_remaining: 'sensor.vevor_diesel_heater_fuel_remaining',
+      speed: 'number.vevor_diesel_heater_level',
+    };
+  }
+
+  setConfig(config) {
+    if (!config || !config.power || !config.consumption || !config.fuel_remaining || !config.speed) {
+      throw new Error('Vevor fuel burner requires power, consumption, fuel_remaining and speed');
+    }
+    this._config = { name: 'Vevor fuel burner', ...config };
+    this._render();
+  }
+
+  set hass(hass) { this._hass = hass; if (this._config) this._render(); }
+  getCardSize() { return 3; }
+  getGridOptions() { return { columns: 6, rows: 4, min_columns: 3, min_rows: 3 }; }
+
+  _render() {
+    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+    const states = this._hass?.states || {};
+    const power = states[this._config.power];
+    const consumption = states[this._config.consumption];
+    const fuel = states[this._config.fuel_remaining];
+    const speed = states[this._config.speed];
+    if (!power || !consumption || !fuel || !speed) {
+      root.innerHTML = '<ha-card><div class="error">Select valid entities in the card editor.</div></ha-card>';
+      return;
+    }
+
+    const isOn = ['on', 'heat', 'heating', 'true', '1'].includes(String(power.state).toLowerCase());
+    const speedValue = Number(speed.state);
+    const currentSpeed = Number.isFinite(speedValue) ? speedValue : speed.state;
+    const step = Number(speed.attributes.step || 1);
+    const min = Number(speed.attributes.min ?? 0);
+    const max = Number(speed.attributes.max ?? 10);
+    const display = (entity) => `${this._esc(entity.state)} ${this._esc(entity.attributes.unit_of_measurement || '')}`.trim();
+    root.innerHTML = `
+      <style>
+        :host { display:block; }
+        ha-card { overflow:hidden; }
+        .wrap { padding:16px; }
+        .header, .row { display:flex; align-items:center; gap:12px; }
+        .header { color:var(--primary-text-color); font-weight:600; margin-bottom:14px; }
+        .header ha-icon { color:var(--accent-color); }
+        .power { margin-left:auto; min-width:64px; height:32px; border:0; border-radius:999px; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .power.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
+        .metrics { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+        .metric { padding:12px; border-radius:12px; background:var(--secondary-background-color); }
+        .label { color:var(--secondary-text-color); font-size:.8rem; }
+        .value { color:var(--primary-text-color); font-size:1.35rem; font-weight:600; margin-top:5px; }
+        .speed { margin-top:12px; justify-content:space-between; }
+        .speed-label { color:var(--secondary-text-color); }
+        .speed-controls { display:flex; align-items:center; gap:8px; }
+        button.adjust { width:36px; height:32px; border:0; border-radius:999px; background:var(--accent-color); color:var(--text-primary-color, #fff); font-size:1.25rem; }
+        button:disabled { opacity:.45; }
+        .speed-value { min-width:34px; text-align:center; color:var(--primary-text-color); font-weight:600; }
+        .error { padding:16px; color:var(--error-color); }
+      </style>
+      <ha-card><div class="wrap">
+        <div class="header"><ha-icon icon="mdi:fire"></ha-icon><span>${this._esc(this._config.name)}</span><button class="power ${isOn ? 'on' : ''}" data-action="power">${isOn ? 'On' : 'Off'}</button></div>
+        <div class="metrics">
+          <div class="metric"><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
+          <div class="metric"><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
+        </div>
+        <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
+      </div></ha-card>`;
+    root.querySelector('[data-action="power"]')?.addEventListener('click', () => this._setPower(!isOn));
+    root.querySelector('[data-action="decrease"]')?.addEventListener('click', () => this._setSpeed(speedValue - step));
+    root.querySelector('[data-action="increase"]')?.addEventListener('click', () => this._setSpeed(speedValue + step));
+  }
+
+  _setPower(on) { this._hass.callService(this._config.power.split('.')[0], on ? 'turn_on' : 'turn_off', { entity_id: this._config.power }); }
+  _setSpeed(value) { this._hass.callService('number', 'set_value', { entity_id: this._config.speed, value: Number(value) }); }
+  _esc(value) { return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+}
+
+class VevorFuelBurnerCardEditor extends HTMLElement {
+  setConfig(config) { this._config = { ...config }; this._render(); }
+  set hass(hass) { this._hass = hass; this._render(); }
+  _render() {
+    if (!this._hass || !this._config) return;
+    if (!this._form) {
+      this._form = document.createElement('ha-form');
+      this._form.addEventListener('value-changed', (event) => {
+        event.stopPropagation();
+        this._config = event.detail.value;
+        this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true }));
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.data = this._config;
+    this._form.schema = [
+      { name: 'name', label: 'Card name', selector: { text: {} } },
+      { name: 'power', label: 'Power entity', selector: { entity: {} } },
+      { name: 'consumption', label: 'Current fuel consumption entity', selector: { entity: {} } },
+      { name: 'fuel_remaining', label: 'Fuel remaining entity', selector: { entity: {} } },
+      { name: 'speed', label: 'Speed entity', selector: { entity: { domain: 'number' } } },
+    ];
+  }
+}
+
 customElements.define('vevor-blynk-card', VevorBlynkCard);
 customElements.define('vevor-blynk-card-editor', VevorBlynkCardEditor);
+customElements.define('vevor-fuel-burner-card', VevorFuelBurnerCard);
+customElements.define('vevor-fuel-burner-card-editor', VevorFuelBurnerCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'vevor-blynk-card', name: 'Vevor Blynk', description: 'Temperature, target and Vevor speed controls.' });
+window.customCards.push({ type: 'vevor-fuel-burner-card', name: 'Vevor fuel burner', description: 'Power, fuel consumption, fuel remaining and speed.' });

@@ -2,6 +2,8 @@
 
 A Home Assistant Lovelace custom card for controlling a Vevor heater through Blynk and displaying indoor/outside temperature graphs.
 
+It also provides a separate `custom:vevor-fuel-burner-card` for power, current fuel consumption, fuel remaining, and speed. All four entities are selectable in the card editor.
+
 ## Features
 
 - Main temperature and target temperature controls
