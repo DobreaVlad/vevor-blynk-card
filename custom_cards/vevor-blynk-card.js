@@ -1,3 +1,5 @@
+let vevorGraphInstanceCounter = 0;
+
 class VevorBlynkCard extends HTMLElement {
   static getConfigElement() {
     return document.createElement('vevor-blynk-card-editor');
@@ -26,6 +28,7 @@ class VevorBlynkCard extends HTMLElement {
       throw new Error('Thermostat card requires main_temperature, thermostat and heater');
     }
     this._config = { name: 'Vevor Blynk', mode: 'input_select.vevor_control_mode', ...config };
+    this._graphInstanceId = this._graphInstanceId || ++vevorGraphInstanceCounter;
     this._render();
   }
 
@@ -200,13 +203,13 @@ class VevorBlynkCard extends HTMLElement {
     const last = points[points.length - 1];
     linePath += ` Q ${last.x.toFixed(1)} ${last.y.toFixed(1)} ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
     const areaPath = `${linePath} L 300 76 L 0 76 Z`;
-    const gradientId = label.includes('Outside') ? 'vevor-outside-gradient' : 'vevor-main-gradient';
+    const gradientId = `vevor-${this._graphInstanceId || 0}-${label.includes('Outside') ? 'outside' : 'main'}-gradient`;
     const opacity = Math.max(0, Math.min(1, Number.isFinite(Number(gradientStrength)) ? Number(gradientStrength) : 0.7));
     const timestamps = this._graphTimeLabels(history);
     const axis = timestamps.map((time) => `<span>${this._esc(time)}</span>`).join('');
     const unit = fallbackState?.attributes?.unit_of_measurement || '';
     const scale = `<div class="graph-scale"><span>${max.toFixed(0)} ${this._esc(unit)}</span><span>${min.toFixed(0)} ${this._esc(unit)}</span></div>`;
-    const graphMarkup = `<div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
+    const graphMarkup = `<div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--graph-color)" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="var(--graph-color)" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
     return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${graphMarkup}${scale}</div><div class="graph-axis">${axis}</div></div>`;
   }
 
