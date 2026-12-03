@@ -75,6 +75,7 @@ class VevorBlynkCard extends HTMLElement {
     const gaugeRange = Math.max(1, targetMax - targetMin);
     const gaugePercent = Number.isFinite(gaugeValue) ? Math.max(0, Math.min(1, (gaugeValue - targetMin) / gaugeRange)) : 0;
     const gaugeAngle = Math.round(gaugePercent * 270);
+    const gaugeColor = Number.isFinite(gaugeValue) && gaugeValue >= 19 && gaugeValue <= 23 ? '#48d597' : '#4da3ff';
     const heaterOn = ['on', 'heat', 'heating', 'true', '1'].includes(String(heater.state).toLowerCase());
     const manual = String(mode?.state || 'Auto').toLowerCase() === 'manual';
     const graphEntity = this._config.graph_entity || this._config.main_temperature;
@@ -102,7 +103,7 @@ class VevorBlynkCard extends HTMLElement {
         .temps { display:flex; align-items:center; justify-content:center; gap:16px; margin:18px 0 16px; }
         .main-column { display:flex; flex-direction:column; align-items:center; }
         .main-reading { display:flex; align-items:center; min-width:0; }
-        .main-gauge { position:relative; display:grid; place-items:center; width:164px; height:164px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
+        .main-gauge { position:relative; display:grid; place-items:center; width:164px; height:164px; border-radius:50%; background:conic-gradient(from 225deg, var(--gauge-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
         .main-gauge::before { content:''; position:absolute; inset:11px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
         .main-gauge-content { position:absolute; inset:0; z-index:1; display:block; }
         .main-gauge .heater-indicator { position:absolute; top:22px; left:50%; transform:translateX(-50%); width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
@@ -146,7 +147,7 @@ class VevorBlynkCard extends HTMLElement {
         <div class="wrap">
           <div class="header"></div>
           <div class="temps">
-            <div class="main-column"><div class="main-reading"><div class="main-gauge"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>${manual ? '' : `<div class="target-inside"><strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong></div>`}</div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on" title="Turn heater on"><ha-icon icon="mdi:fire"></ha-icon></button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off" title="Turn heater off"><ha-icon icon="mdi:power-off"></ha-icon></button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
+            <div class="main-column"><div class="main-reading"><div class="main-gauge" style="--gauge-color:${gaugeColor}"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>${manual ? '' : `<div class="target-inside"><strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong></div>`}</div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on" title="Turn heater on"><ha-icon icon="mdi:fire"></ha-icon></button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off" title="Turn heater off"><ha-icon icon="mdi:power-off"></ha-icon></button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
           </div>
           ${graph}
           ${outsideGraph}
