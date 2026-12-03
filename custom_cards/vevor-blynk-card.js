@@ -98,8 +98,8 @@ class VevorBlynkCard extends HTMLElement {
         .power { margin-left:auto; min-width:58px; height:30px; padding:0 12px; font-size:.8rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .power.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .mode { display:flex; gap:6px; margin:14px 0 0; }
-        .target-mode { width:156px; margin:10px 0 0; }
-        .mode button { flex:1; min-width:0; height:38px; font-size:.92rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .target-mode { width:180px; margin:10px 0 0; }
+        .mode button { flex:1; min-width:0; height:44px; font-size:1.05rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .mode button.selected { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .temps { display:flex; align-items:center; justify-content:center; gap:16px; margin:18px 0 16px; }
         .main-column { display:flex; flex-direction:column; align-items:center; }
