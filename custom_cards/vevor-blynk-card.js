@@ -104,6 +104,7 @@ class VevorBlynkCard extends HTMLElement {
         .graph { width:100%; height:82px; margin:0 0 12px; color:var(--graph-color, var(--accent-color)); }
         .graph-block:last-of-type .graph { margin-bottom:0; }
         .graph-title { margin:0 0 4px; color:var(--secondary-text-color); font-size:.78rem; }
+        .graph-axis { display:flex; justify-content:space-between; margin:-8px 0 12px; color:var(--secondary-text-color); font-size:.68rem; }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
@@ -198,7 +199,17 @@ class VevorBlynkCard extends HTMLElement {
     const areaPath = `${linePath} L 300 76 L 0 76 Z`;
     const gradientId = label.includes('Outside') ? 'vevor-outside-gradient' : 'vevor-main-gradient';
     const opacity = Math.max(0, Math.min(1, Number.isFinite(Number(gradientStrength)) ? Number(gradientStrength) : 0.7));
-    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div></div>`;
+    const timestamps = this._graphTimeLabels(history);
+    const axis = timestamps.map((time) => `<span>${this._esc(time)}</span>`).join('');
+    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div><div class="graph-axis">${axis}</div></div>`;
+  }
+
+  _graphTimeLabels(history) {
+    const dates = (history || []).map((item) => new Date(item.last_changed || item.last_updated || item.timestamp)).filter((date) => Number.isFinite(date.getTime()));
+    const end = dates.length > 1 ? dates[dates.length - 1].getTime() : Date.now();
+    const hours = Math.max(1, Number(this._config?.graph_hours) || 6);
+    const start = dates.length > 1 ? dates[0].getTime() : end - hours * 60 * 60 * 1000;
+    return [0, 1, 2, 3].map((index) => new Date(start + ((end - start) * index / 3)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   }
 
   _toggleHeater(state) {
