@@ -78,7 +78,7 @@ class VevorBlynkCard extends HTMLElement {
       <style>
         :host { display:block; }
         ha-card { overflow:hidden; background:var(--ha-card-background, var(--card-background-color)); }
-        .wrap { padding:18px 20px 16px; }
+        .wrap { padding:18px 20px 4px; }
         .header { display:flex; align-items:center; gap:10px; color:var(--primary-text-color); font-weight:600; }
         .header ha-icon { color:var(--accent-color); }
         .power { margin-left:auto; min-width:58px; height:30px; padding:0 12px; font-size:.8rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
@@ -98,6 +98,7 @@ class VevorBlynkCard extends HTMLElement {
         .manual-toggle button { min-width:48px; height:28px; padding:0 10px; font-size:.78rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .manual-toggle button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .graph { width:100%; height:82px; margin:0 0 12px; color:var(--graph-color, var(--accent-color)); }
+        .graph:last-of-type { margin-bottom:0; }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
