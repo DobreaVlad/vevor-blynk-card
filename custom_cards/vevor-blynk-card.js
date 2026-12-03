@@ -306,13 +306,14 @@ class VevorFuelBurnerCard extends HTMLElement {
       power: 'switch.vevor_diesel_heater_power',
       consumption: 'sensor.vevor_diesel_heater_fuel_consumption',
       fuel_remaining: 'sensor.vevor_diesel_heater_fuel_remaining',
+      combustion_temperature: 'sensor.vevor_diesel_heater_combustion_temperature',
       speed: 'number.vevor_diesel_heater_level',
     };
   }
 
   setConfig(config) {
-    if (!config || !config.power || !config.consumption || !config.fuel_remaining || !config.speed) {
-      throw new Error('Vevor fuel burner requires power, consumption, fuel_remaining and speed');
+    if (!config || !config.power || !config.consumption || !config.fuel_remaining || !config.combustion_temperature || !config.speed) {
+      throw new Error('Vevor fuel burner requires power, consumption, fuel_remaining, combustion_temperature and speed');
     }
     this._config = { name: 'Vevor fuel burner', ...config };
     this._render();
@@ -328,8 +329,9 @@ class VevorFuelBurnerCard extends HTMLElement {
     const power = states[this._config.power];
     const consumption = states[this._config.consumption];
     const fuel = states[this._config.fuel_remaining];
+    const combustion = states[this._config.combustion_temperature];
     const speed = states[this._config.speed];
-    if (!power || !consumption || !fuel || !speed) {
+    if (!power || !consumption || !fuel || !combustion || !speed) {
       root.innerHTML = '<ha-card><div class="error">Select valid entities in the card editor.</div></ha-card>';
       return;
     }
@@ -368,6 +370,7 @@ class VevorFuelBurnerCard extends HTMLElement {
         <div class="metrics">
           <div class="metric"><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
           <div class="metric"><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
+          <div class="metric"><div class="label">Combustion temperature</div><div class="value">${display(combustion)}</div></div>
         </div>
         <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
       </div></ha-card>`;
@@ -402,6 +405,7 @@ class VevorFuelBurnerCardEditor extends HTMLElement {
       { name: 'power', label: 'Power entity', selector: { entity: {} } },
       { name: 'consumption', label: 'Current fuel consumption entity', selector: { entity: {} } },
       { name: 'fuel_remaining', label: 'Fuel remaining entity', selector: { entity: {} } },
+      { name: 'combustion_temperature', label: 'Combustion temperature entity', selector: { entity: {} } },
       { name: 'speed', label: 'Speed entity', selector: { entity: { domain: 'number' } } },
     ];
   }
