@@ -380,7 +380,11 @@ class VevorFuelBurnerCard extends HTMLElement {
     const step = Number(speed.attributes.step || 1);
     const min = Number(speed.attributes.min ?? 0);
     const max = Number(speed.attributes.max ?? 10);
-    const display = (entity) => `${this._esc(entity.state)} ${this._esc(entity.attributes.unit_of_measurement || '')}`.trim();
+    const display = (entity, whole = false) => {
+      const numeric = Number(entity.state);
+      const value = whole && Number.isFinite(numeric) ? Math.round(numeric) : entity.state;
+      return `${this._esc(value)} ${this._esc(entity.attributes.unit_of_measurement || '')}`.trim();
+    };
     root.innerHTML = `
       <style>
         :host { display:block; }
@@ -413,7 +417,7 @@ class VevorFuelBurnerCard extends HTMLElement {
         <div class="metrics">
           <div class="metric"><ha-icon icon="mdi:gas-station"></ha-icon><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
           <div class="metric"><ha-icon icon="mdi:fuel"></ha-icon><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
-          <div class="metric"><ha-icon icon="mdi:thermometer-high"></ha-icon><div class="label">Combustion temperature</div><div class="value">${display(combustion)}</div></div>
+          <div class="metric"><ha-icon icon="mdi:thermometer-high"></ha-icon><div class="label">Combustion temperature</div><div class="value">${display(combustion, true)}</div></div>
         </div>
       </div></ha-card>`;
     root.querySelector('[data-action="power"]')?.addEventListener('click', () => this._setPower(!isOn));
