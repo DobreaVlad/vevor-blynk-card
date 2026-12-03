@@ -103,14 +103,14 @@ class VevorBlynkCard extends HTMLElement {
         .main-reading { display:flex; align-items:center; min-width:0; }
         .main-gauge { position:relative; display:grid; place-items:center; width:164px; height:164px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
         .main-gauge::before { content:''; position:absolute; inset:11px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
-        .main-gauge-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-        .main-gauge .heater-indicator { width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
+        .main-gauge-content { position:absolute; inset:0; z-index:1; display:block; }
+        .main-gauge .heater-indicator { position:absolute; top:22px; left:50%; transform:translateX(-50%); width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
         .main-gauge .heater-indicator.on { background:transparent; color:var(--accent-color); }
         .main-gauge .heater-indicator ha-icon { --mdc-icon-size:36px; }
-        .main-gauge .main { font-size:2.9rem; }
+        .main-gauge .main { position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); white-space:nowrap; font-size:2.9rem; }
         .main { font-size:clamp(3rem, 10vw, 5rem); line-height:1; font-weight:700; color:var(--primary-text-color); }
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
-        .target-inside { color:var(--secondary-text-color); font-size:.9rem; line-height:1.1; }
+        .target-inside { position:absolute; top:64%; left:50%; transform:translateX(-50%); color:var(--secondary-text-color); font-size:.9rem; line-height:1.1; white-space:nowrap; }
         .target-inside strong { color:var(--primary-text-color); font-size:1.45rem; font-weight:600; }
         .heater-state { display:flex; justify-content:flex-end; align-items:center; min-height:32px; }
         .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
