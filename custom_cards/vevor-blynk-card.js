@@ -121,6 +121,7 @@ class VevorBlynkCard extends HTMLElement {
         .heater-indicator ha-icon { --mdc-icon-size:20px; }
         .target-controls { display:flex; justify-content:space-between; width:150px; margin:7px auto 0; }
         .target-controls button { min-width:48px; height:42px; font-size:1.5rem; }
+        .target-control-value { min-width:64px; text-align:center; color:var(--primary-text-color); font-size:1.25rem; font-weight:600; }
         .manual-controls button { min-width:64px; font-size:.95rem; display:inline-flex; align-items:center; justify-content:center; }
         .manual-controls ha-icon { --mdc-icon-size:24px; }
         .manual-controls button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
@@ -149,7 +150,7 @@ class VevorBlynkCard extends HTMLElement {
         <div class="wrap">
           <div class="header"></div>
           <div class="temps">
-            <div class="main-column"><div class="main-reading"><div class="main-gauge" style="--gauge-color:${gaugeColor}"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>${manual ? '' : `<div class="target-inside"><strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong></div>`}</div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on" title="Turn heater on"><ha-icon icon="mdi:fire"></ha-icon></button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off" title="Turn heater off"><ha-icon icon="mdi:power-off"></ha-icon></button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
+            <div class="main-column"><div class="main-reading"><div class="main-gauge" style="--gauge-color:${gaugeColor}"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div></div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on" title="Turn heater on"><ha-icon icon="mdi:fire"></ha-icon></button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off" title="Turn heater off"><ha-icon icon="mdi:power-off"></ha-icon></button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><span class="target-control-value">${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</span><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
           </div>
           ${graph}
           ${graphAxis}
