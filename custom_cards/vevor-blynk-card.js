@@ -344,12 +344,12 @@ class VevorFuelBurnerCard extends HTMLElement {
       </style>
       <ha-card><div class="wrap">
         <div class="header"><ha-icon icon="mdi:fire"></ha-icon><span>${this._esc(this._config.name)}</span><button class="power ${isOn ? 'on' : ''}" data-action="power">${isOn ? 'On' : 'Off'}</button></div>
+        <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
         <div class="metrics">
           <div class="metric"><ha-icon icon="mdi:gas-station"></ha-icon><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
           <div class="metric"><ha-icon icon="mdi:fuel"></ha-icon><div class="label">Fuel remaining</div><div class="value">${display(fuel)}</div></div>
           <div class="metric"><ha-icon icon="mdi:thermometer-high"></ha-icon><div class="label">Combustion temperature</div><div class="value">${display(combustion)}</div></div>
         </div>
-        <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
       </div></ha-card>`;
     root.querySelector('[data-action="power"]')?.addEventListener('click', () => this._setPower(!isOn));
     root.querySelector('[data-action="decrease"]')?.addEventListener('click', () => this._setSpeed(speedValue - step));
