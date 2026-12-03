@@ -85,8 +85,8 @@ class VevorBlynkCard extends HTMLElement {
     const graphGradientStrength = Number(this._config.graph_gradient_strength ?? 0.7);
     const graphTitle = this._config.graph_title || 'Temperature history';
     const outsideGraphTitle = this._config.outside_graph_title || 'Outside temperature history';
-    const graph = this._renderGraph(this._history?.main, graphTitle, main, graphColor, graphGradientStrength);
-    const outsideGraph = this._renderGraph(this._history?.outside, outsideGraphTitle, this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength);
+    const graph = this._renderGraph(this._history?.main, graphTitle, main, graphColor, graphGradientStrength, true);
+    const outsideGraph = this._renderGraph(this._history?.outside, outsideGraphTitle, this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength, false);
     root.innerHTML = `
       <style>
         :host { display:block; }
@@ -193,7 +193,7 @@ class VevorBlynkCard extends HTMLElement {
     }).finally(() => { this._historyLoading[slot] = false; });
   }
 
-  _renderGraph(history, label, fallbackState, color, gradientStrength = 0.7) {
+  _renderGraph(history, label, fallbackState, color, gradientStrength = 0.7, showAxis = true) {
     let values = (history || []).map((item) => {
       const stateValue = Number(item.state);
       if (Number.isFinite(stateValue)) return stateValue;
@@ -234,7 +234,7 @@ class VevorBlynkCard extends HTMLElement {
     const unit = ['°C', 'C'].includes(rawUnit) ? '°' : (rawUnit || '°');
     const scale = `<div class="graph-scale"><span>${max.toFixed(0)}${this._esc(unit)}</span><span>${min.toFixed(0)}${this._esc(unit)}</span></div>`;
     const graphMarkup = `<div class="graph" style="--graph-color:${graphColorValue}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${graphColorValue}" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="${graphColorValue}" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
-    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${scale}${graphMarkup}</div><div class="graph-axis">${axis}</div></div>`;
+    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${scale}${graphMarkup}</div>${showAxis ? `<div class="graph-axis">${axis}</div>` : ''}</div>`;
   }
 
   _graphTimeLabels(history) {
