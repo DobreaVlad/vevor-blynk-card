@@ -95,6 +95,8 @@ class VevorBlynkCard extends HTMLElement {
         .mode button { flex:1; min-width:0; height:32px; font-size:.82rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .mode button.selected { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .temps { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:18px 0 16px; }
+        .main-reading { display:flex; align-items:center; gap:12px; min-width:0; }
+        .main-reading .heater-indicator { width:52px; height:52px; flex:0 0 52px; }
         .main { font-size:clamp(3rem, 10vw, 5rem); line-height:1; font-weight:700; color:var(--primary-text-color); }
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
         .target { margin-left:auto; text-align:right; color:var(--secondary-text-color); font-size:1rem; }
@@ -127,9 +129,9 @@ class VevorBlynkCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="wrap">
-          <div class="header"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span></div>
+          <div class="header"></div>
           <div class="temps">
-            <div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>
+            <div class="main-reading"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div></div>
           <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? `<span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
           </div>
           ${graph}
