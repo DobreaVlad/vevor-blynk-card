@@ -359,7 +359,9 @@ class VevorFuelBurnerCard extends HTMLElement {
         .wrap { padding:16px; }
         .header, .row { display:flex; align-items:center; gap:12px; }
         .header { color:var(--primary-text-color); font-weight:600; margin-bottom:14px; }
-        .header ha-icon { color:var(--accent-color); }
+        .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .heater-indicator.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
+        .heater-indicator ha-icon { --mdc-icon-size:20px; }
         .power { margin-left:auto; min-width:64px; height:32px; border:0; border-radius:999px; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .power.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .metrics { display:grid; gap:8px; }
@@ -377,7 +379,7 @@ class VevorFuelBurnerCard extends HTMLElement {
         .error { padding:16px; color:var(--error-color); }
       </style>
       <ha-card><div class="wrap">
-        <div class="header"><ha-icon icon="mdi:fire"></ha-icon><span>${this._esc(this._config.name)}</span><button class="power ${isOn ? 'on' : ''}" data-action="power">${isOn ? 'On' : 'Off'}</button></div>
+        <div class="header"><span class="heater-indicator ${isOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><button class="power ${isOn ? 'on' : ''}" data-action="power">${isOn ? 'On' : 'Off'}</button></div>
         <div class="row speed"><span class="speed-label">Speed</span><div class="speed-controls"><button class="adjust" data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button><span class="speed-value">${this._esc(currentSpeed)}</span><button class="adjust" data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button></div></div>
         <div class="metrics">
           <div class="metric"><ha-icon icon="mdi:gas-station"></ha-icon><div class="label">Fuel consumption</div><div class="value">${display(consumption)}</div></div>
