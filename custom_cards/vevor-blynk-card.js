@@ -95,31 +95,31 @@ class VevorBlynkCard extends HTMLElement {
         .power { margin-left:auto; min-width:58px; height:30px; padding:0 12px; font-size:.8rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .power.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .mode { display:flex; gap:6px; margin:14px 0 0; }
-        .target-mode { width:132px; margin:8px 0 0; }
-        .mode button { flex:1; min-width:0; height:32px; font-size:.82rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .target-mode { width:156px; margin:10px 0 0; }
+        .mode button { flex:1; min-width:0; height:38px; font-size:.92rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .mode button.selected { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .temps { display:flex; align-items:center; justify-content:center; gap:16px; margin:18px 0 16px; }
         .main-column { display:flex; flex-direction:column; align-items:center; }
         .main-reading { display:flex; align-items:center; min-width:0; }
-        .main-gauge { position:relative; display:grid; place-items:center; width:132px; height:132px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
-        .main-gauge::before { content:''; position:absolute; inset:7px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
+        .main-gauge { position:relative; display:grid; place-items:center; width:164px; height:164px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
+        .main-gauge::before { content:''; position:absolute; inset:8px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
         .main-gauge-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
         .main-gauge .heater-indicator { width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
         .main-gauge .heater-indicator.on { background:transparent; color:var(--accent-color); }
-        .main-gauge .heater-indicator ha-icon { --mdc-icon-size:30px; }
-        .main-gauge .main { font-size:2.4rem; }
+        .main-gauge .heater-indicator ha-icon { --mdc-icon-size:36px; }
+        .main-gauge .main { font-size:2.9rem; }
         .main { font-size:clamp(3rem, 10vw, 5rem); line-height:1; font-weight:700; color:var(--primary-text-color); }
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
         .target { text-align:center; color:var(--secondary-text-color); font-size:.82rem; }
-        .target strong { display:block; color:var(--primary-text-color); font-size:1.25rem; line-height:1.1; margin-top:3px; }
+        .target strong { display:block; color:var(--primary-text-color); font-size:1.45rem; line-height:1.1; margin-top:4px; }
         .heater-state { display:flex; justify-content:flex-end; align-items:center; min-height:32px; }
         .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .heater-indicator.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .heater-indicator ha-icon { --mdc-icon-size:20px; }
-        .target-controls { display:flex; justify-content:center; gap:6px; margin-top:5px; }
-        .target-controls button { min-width:30px; height:26px; font-size:1rem; }
-        .manual-toggle { display:flex; justify-content:center; gap:4px; margin-top:8px; }
-        .manual-toggle button { min-width:48px; height:28px; padding:0 10px; font-size:.78rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .target-controls { display:flex; justify-content:center; gap:8px; margin-top:7px; }
+        .target-controls button { min-width:38px; height:34px; font-size:1.25rem; }
+        .manual-toggle { display:flex; justify-content:center; gap:6px; margin-top:10px; }
+        .manual-toggle button { min-width:58px; height:34px; padding:0 12px; font-size:.88rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .manual-toggle button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .graph { width:100%; height:82px; margin:0 0 12px; color:var(--graph-color, var(--accent-color)); }
         .graph-block:last-of-type .graph { margin-bottom:0; }
