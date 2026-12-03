@@ -408,11 +408,11 @@ class VevorFuelBurnerCardEditor extends HTMLElement {
 }
 
 class ThermostatCard extends VevorBlynkCard {}
-customElements.define('thermostat-card', ThermostatCard);
-customElements.define('vevor-blynk-card', VevorBlynkCard);
-customElements.define('vevor-blynk-card-editor', VevorBlynkCardEditor);
-customElements.define('vevor-fuel-burner-card', VevorFuelBurnerCard);
-customElements.define('vevor-fuel-burner-card-editor', VevorFuelBurnerCardEditor);
+if (!customElements.get('thermostat-card')) customElements.define('thermostat-card', ThermostatCard);
+if (!customElements.get('vevor-blynk-card')) customElements.define('vevor-blynk-card', VevorBlynkCard);
+if (!customElements.get('vevor-blynk-card-editor')) customElements.define('vevor-blynk-card-editor', VevorBlynkCardEditor);
+if (!customElements.get('vevor-fuel-burner-card')) customElements.define('vevor-fuel-burner-card', VevorFuelBurnerCard);
+if (!customElements.get('vevor-fuel-burner-card-editor')) customElements.define('vevor-fuel-burner-card-editor', VevorFuelBurnerCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'thermostat-card', name: 'Thermostat', description: 'Temperature, target and heater controls.' });
 window.customCards.push({ type: 'vevor-fuel-burner-card', name: 'Vevor fuel burner', description: 'Power, fuel consumption, fuel remaining and speed.' });
