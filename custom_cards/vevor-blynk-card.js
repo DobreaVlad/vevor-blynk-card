@@ -73,7 +73,7 @@ class VevorBlynkCard extends HTMLElement {
     const gaugeValue = Number(main.state);
     const gaugeRange = Math.max(1, targetMax - targetMin);
     const gaugePercent = Number.isFinite(gaugeValue) ? Math.max(0, Math.min(1, (gaugeValue - targetMin) / gaugeRange)) : 0;
-    const gaugeAngle = Math.round(gaugePercent * 360);
+    const gaugeAngle = Math.round(gaugePercent * 270);
     const heaterOn = ['on', 'heat', 'heating', 'true', '1'].includes(String(heater.state).toLowerCase());
     const manual = String(mode?.state || 'Auto').toLowerCase() === 'manual';
     const graphEntity = this._config.graph_entity || this._config.main_temperature;
@@ -100,7 +100,7 @@ class VevorBlynkCard extends HTMLElement {
         .mode button.selected { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .temps { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:18px 0 16px; }
         .main-reading { display:flex; align-items:center; min-width:0; }
-        .main-gauge { position:relative; display:grid; place-items:center; width:132px; height:132px; border-radius:50%; background:conic-gradient(var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 360deg); }
+        .main-gauge { position:relative; display:grid; place-items:center; width:132px; height:132px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
         .main-gauge::before { content:''; position:absolute; inset:7px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
         .main-gauge-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
         .main-gauge .heater-indicator { width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
