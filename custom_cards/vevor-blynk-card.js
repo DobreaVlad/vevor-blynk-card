@@ -70,6 +70,10 @@ class VevorBlynkCard extends HTMLElement {
     const targetStep = Number(thermostat.attributes.step || thermostat.attributes.target_temp_step || 1);
     const targetMin = Number(thermostat.attributes.min ?? thermostat.attributes.min_temp ?? 0);
     const targetMax = Number(thermostat.attributes.max ?? thermostat.attributes.max_temp ?? 100);
+    const gaugeValue = Number(main.state);
+    const gaugeRange = Math.max(1, targetMax - targetMin);
+    const gaugePercent = Number.isFinite(gaugeValue) ? Math.max(0, Math.min(1, (gaugeValue - targetMin) / gaugeRange)) : 0;
+    const gaugeAngle = Math.round(gaugePercent * 360);
     const heaterOn = ['on', 'heat', 'heating', 'true', '1'].includes(String(heater.state).toLowerCase());
     const manual = String(mode?.state || 'Auto').toLowerCase() === 'manual';
     const graphEntity = this._config.graph_entity || this._config.main_temperature;
@@ -95,10 +99,14 @@ class VevorBlynkCard extends HTMLElement {
         .mode button { flex:1; min-width:0; height:32px; font-size:.82rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .mode button.selected { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .temps { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:18px 0 16px; }
-        .main-reading { display:flex; align-items:center; gap:12px; min-width:0; }
-        .main-reading .heater-indicator { width:52px; height:52px; flex:0 0 52px; background:transparent; }
-        .main-reading .heater-indicator.on { background:transparent; }
-        .main-reading .heater-indicator ha-icon { --mdc-icon-size:38px; }
+        .main-reading { display:flex; align-items:center; min-width:0; }
+        .main-gauge { position:relative; display:grid; place-items:center; width:132px; height:132px; border-radius:50%; background:conic-gradient(var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 360deg); }
+        .main-gauge::before { content:''; position:absolute; inset:7px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
+        .main-gauge-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+        .main-gauge .heater-indicator { width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
+        .main-gauge .heater-indicator.on { background:transparent; color:var(--accent-color); }
+        .main-gauge .heater-indicator ha-icon { --mdc-icon-size:30px; }
+        .main-gauge .main { font-size:2.4rem; }
         .main { font-size:clamp(3rem, 10vw, 5rem); line-height:1; font-weight:700; color:var(--primary-text-color); }
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
         .target { margin-left:auto; text-align:right; color:var(--secondary-text-color); font-size:1rem; }
@@ -133,7 +141,7 @@ class VevorBlynkCard extends HTMLElement {
         <div class="wrap">
           <div class="header"></div>
           <div class="temps">
-            <div class="main-reading"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div></div>
+            <div class="main-reading"><div class="main-gauge"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div></div></div></div>
           <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? `<span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
           </div>
           ${graph}
