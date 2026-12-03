@@ -110,14 +110,16 @@ class VevorBlynkCard extends HTMLElement {
         .main-gauge .main { font-size:2.9rem; }
         .main { font-size:clamp(3rem, 10vw, 5rem); line-height:1; font-weight:700; color:var(--primary-text-color); }
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
-        .target { text-align:center; color:var(--secondary-text-color); font-size:.82rem; }
-        .target strong { display:block; color:var(--primary-text-color); font-size:1.45rem; line-height:1.1; margin-top:4px; }
+        .target-inside { color:var(--secondary-text-color); font-size:.9rem; line-height:1.1; }
+        .target-inside strong { color:var(--primary-text-color); font-size:1.45rem; font-weight:600; }
         .heater-state { display:flex; justify-content:flex-end; align-items:center; min-height:32px; }
         .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .heater-indicator.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .heater-indicator ha-icon { --mdc-icon-size:20px; }
         .target-controls { display:flex; justify-content:space-between; width:150px; margin:7px auto 0; }
         .target-controls button { min-width:48px; height:42px; font-size:1.5rem; }
+        .manual-controls button { min-width:64px; font-size:.95rem; }
+        .manual-controls button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .manual-toggle { display:flex; justify-content:center; gap:6px; margin-top:10px; }
         .manual-toggle button { min-width:58px; height:34px; padding:0 12px; font-size:.88rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .manual-toggle button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
@@ -142,7 +144,7 @@ class VevorBlynkCard extends HTMLElement {
         <div class="wrap">
           <div class="header"></div>
           <div class="temps">
-            <div class="main-column"><div class="main-reading"><div class="main-gauge"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div></div></div></div>${manual ? '' : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div><div class="target">${manual ? `<span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong>`}</div></div>
+            <div class="main-column"><div class="main-reading"><div class="main-gauge"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>${manual ? '' : `<div class="target-inside"><strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong></div>`}</div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
           </div>
           ${graph}
           ${outsideGraph}
