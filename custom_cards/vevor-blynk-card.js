@@ -102,7 +102,7 @@ class VevorBlynkCard extends HTMLElement {
         .main-column { display:flex; flex-direction:column; align-items:center; }
         .main-reading { display:flex; align-items:center; min-width:0; }
         .main-gauge { position:relative; display:grid; place-items:center; width:164px; height:164px; border-radius:50%; background:conic-gradient(from 225deg, var(--accent-color) 0deg ${gaugeAngle}deg, var(--divider-color) ${gaugeAngle}deg 270deg, transparent 270deg 360deg); }
-        .main-gauge::before { content:''; position:absolute; inset:8px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
+        .main-gauge::before { content:''; position:absolute; inset:11px; border-radius:50%; background:var(--ha-card-background, var(--card-background-color)); }
         .main-gauge-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
         .main-gauge .heater-indicator { width:auto; height:auto; background:transparent; color:var(--secondary-text-color); }
         .main-gauge .heater-indicator.on { background:transparent; color:var(--accent-color); }
