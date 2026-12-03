@@ -12,6 +12,8 @@ class VevorBlynkCard extends HTMLElement {
       mode: 'input_select.vevor_control_mode',
       graph_entity: 'sensor.blynk_device_blynk_zm0hizfy_temperature',
       outside_graph_entity: 'weather.met_no_46_809522487703276_23_573234587961565',
+      graph_title: 'Temperature history',
+      outside_graph_title: 'Outside temperature history',
       graph_color: [255, 152, 0],
       outside_graph_color: [138, 200, 255],
       graph_gradient_strength: 0.7,
@@ -72,8 +74,10 @@ class VevorBlynkCard extends HTMLElement {
     const graphColor = this._cssColor(this._config.graph_color, 'var(--accent-color)');
     const outsideGraphColor = this._cssColor(this._config.outside_graph_color, '#8ac8ff');
     const graphGradientStrength = Number(this._config.graph_gradient_strength ?? 0.7);
-    const graph = this._renderGraph(this._history?.main, 'Temperature history', main, graphColor, graphGradientStrength);
-    const outsideGraph = this._renderGraph(this._history?.outside, 'Outside temperature history', this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength);
+    const graphTitle = this._config.graph_title || 'Temperature history';
+    const outsideGraphTitle = this._config.outside_graph_title || 'Outside temperature history';
+    const graph = this._renderGraph(this._history?.main, graphTitle, main, graphColor, graphGradientStrength);
+    const outsideGraph = this._renderGraph(this._history?.outside, outsideGraphTitle, this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength);
     root.innerHTML = `
       <style>
         :host { display:block; }
@@ -98,7 +102,8 @@ class VevorBlynkCard extends HTMLElement {
         .manual-toggle button { min-width:48px; height:28px; padding:0 10px; font-size:.78rem; background:var(--secondary-background-color); color:var(--secondary-text-color); }
         .manual-toggle button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .graph { width:100%; height:82px; margin:0 0 12px; color:var(--graph-color, var(--accent-color)); }
-        .graph:last-of-type { margin-bottom:0; }
+        .graph-block:last-of-type .graph { margin-bottom:0; }
+        .graph-title { margin:0 0 4px; color:var(--secondary-text-color); font-size:.78rem; }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
@@ -193,7 +198,7 @@ class VevorBlynkCard extends HTMLElement {
     const areaPath = `${linePath} L 300 76 L 0 76 Z`;
     const gradientId = label.includes('Outside') ? 'vevor-outside-gradient' : 'vevor-main-gradient';
     const opacity = Math.max(0, Math.min(1, Number.isFinite(Number(gradientStrength)) ? Number(gradientStrength) : 0.7));
-    return `<div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
+    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div></div>`;
   }
 
   _toggleHeater(state) {
@@ -265,6 +270,8 @@ class VevorBlynkCardEditor extends HTMLElement {
       { name: 'mode', label: 'Auto/manual mode', selector: { entity: { domain: 'input_select' } } },
       { name: 'graph_entity', label: 'Graph entity', selector: { entity: {} } },
       { name: 'outside_graph_entity', label: 'Outside temperature graph entity', selector: { entity: {} } },
+      { name: 'graph_title', label: 'Main graph title', selector: { text: {} } },
+      { name: 'outside_graph_title', label: 'Outside graph title', selector: { text: {} } },
       { name: 'graph_color', label: 'Main graph line color', selector: { color_rgb: {} } },
       { name: 'outside_graph_color', label: 'Outside graph line color', selector: { color_rgb: {} } },
       { name: 'graph_gradient_strength', label: 'Graph gradient strength', selector: { number: { min: 0, max: 1, step: 0.05, mode: 'slider' } } },
