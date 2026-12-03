@@ -229,7 +229,7 @@ class VevorBlynkCard extends HTMLElement {
     const axis = timestamps.map((time) => `<span>${this._esc(time)}</span>`).join('');
     const graphColorValue = this._esc(color || 'var(--accent-color)');
     const unit = fallbackState?.attributes?.unit_of_measurement || '';
-    const scale = `<div class="graph-scale"><span>${max.toFixed(0)} ${this._esc(unit)}</span><span>${min.toFixed(0)} ${this._esc(unit)}</span></div>`;
+    const scale = `<div class="graph-scale"><span>${max.toFixed(0)}°</span><span>${min.toFixed(0)}°</span></div>`;
     const graphMarkup = `<div class="graph" style="--graph-color:${graphColorValue}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${graphColorValue}" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="${graphColorValue}" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
     return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${scale}${graphMarkup}</div><div class="graph-axis">${axis}</div></div>`;
   }
