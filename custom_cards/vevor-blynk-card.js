@@ -388,7 +388,8 @@ class VevorFuelBurnerCardEditor extends HTMLElement {
   }
 }
 
-customElements.define('thermostat-card', VevorBlynkCard);
+class ThermostatCard extends VevorBlynkCard {}
+customElements.define('thermostat-card', ThermostatCard);
 customElements.define('vevor-blynk-card', VevorBlynkCard);
 customElements.define('vevor-blynk-card-editor', VevorBlynkCardEditor);
 customElements.define('vevor-fuel-burner-card', VevorFuelBurnerCard);
