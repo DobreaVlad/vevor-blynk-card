@@ -130,12 +130,12 @@ class VevorBlynkCard extends HTMLElement {
         .manual-toggle button.active { background:var(--accent-color); color:var(--text-primary-color, #fff); }
         .graph { width:100%; height:82px; margin:0 0 12px; color:var(--graph-color, var(--accent-color)); }
         .graph-block:last-of-type .graph { margin-bottom:0; }
-        .graph-title { margin:0; color:var(--secondary-text-color); font-size:.86rem; line-height:1.1; transform:translateY(6px); }
-        .graph-axis { display:flex; justify-content:space-between; margin:-7px 0 8px; color:var(--secondary-text-color); font-size:.76rem; }
+        .graph-title { margin:0; color:var(--secondary-text-color); font-size:.98rem; line-height:1.1; transform:translateY(6px); }
+        .graph-axis { display:flex; justify-content:space-between; margin:-7px 0 8px; color:var(--secondary-text-color); font-size:.85rem; }
         .shared-graph-axis { margin:-8px 0 26px; transform:translateY(22px); }
         .graph-plot { position:relative; display:block; }
         .graph-plot .graph { width:100%; }
-        .graph-scale { position:absolute; z-index:2; inset:8px auto 1px 0; display:flex; flex-direction:column; justify-content:space-between; padding:0; color:var(--secondary-text-color); font-size:.76rem; white-space:nowrap; pointer-events:none; text-align:left; text-shadow:0 1px 3px var(--ha-card-background, var(--card-background-color)); }
+        .graph-scale { position:absolute; z-index:2; inset:8px auto 1px 0; display:flex; flex-direction:column; justify-content:space-between; padding:0; color:var(--secondary-text-color); font-size:.85rem; white-space:nowrap; pointer-events:none; text-align:left; text-shadow:0 1px 3px var(--ha-card-background, var(--card-background-color)); }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
