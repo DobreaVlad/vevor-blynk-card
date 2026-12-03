@@ -8,7 +8,6 @@ class VevorBlynkCard extends HTMLElement {
       name: 'Vevor Blynk',
       main_temperature: 'sensor.blynk_device_blynk_zm0hizfy_temperature',
       thermostat: 'climate.vevor_diesel_heater_selectable',
-      speed: 'number.vevor_diesel_heater_level',
       heater: 'switch.vevor_diesel_heater_power',
       mode: 'input_select.vevor_control_mode',
       graph_entity: 'sensor.blynk_device_blynk_zm0hizfy_temperature',
@@ -21,8 +20,8 @@ class VevorBlynkCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config || !config.main_temperature || !config.thermostat || !config.speed || !config.heater) {
-      throw new Error('Vevor Blynk requires main_temperature, thermostat, speed and heater');
+    if (!config || !config.main_temperature || !config.thermostat || !config.heater) {
+      throw new Error('Thermostat card requires main_temperature, thermostat and heater');
     }
     this._config = { name: 'Vevor Blynk', mode: 'input_select.vevor_control_mode', ...config };
     this._render();
@@ -51,10 +50,9 @@ class VevorBlynkCard extends HTMLElement {
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const main = this._hass?.states?.[this._config.main_temperature];
     const thermostat = this._hass?.states?.[this._config.thermostat];
-    const speed = this._hass?.states?.[this._config.speed];
     const heater = this._hass?.states?.[this._config.heater];
     const mode = this._hass?.states?.[this._config.mode];
-    if (!main || !thermostat || !speed || !heater) {
+    if (!main || !thermostat || !heater) {
       root.innerHTML = '<ha-card><div class="error">Select valid entities in the card editor.</div></ha-card>';
       return;
     }
@@ -69,11 +67,6 @@ class VevorBlynkCard extends HTMLElement {
     const targetMax = Number(thermostat.attributes.max ?? thermostat.attributes.max_temp ?? 100);
     const heaterOn = ['on', 'heat', 'heating', 'true', '1'].includes(String(heater.state).toLowerCase());
     const manual = String(mode?.state || 'Auto').toLowerCase() === 'manual';
-    const step = Number(speed.attributes.step || 1);
-    const min = Number(speed.attributes.min ?? 0);
-    const max = Number(speed.attributes.max ?? 10);
-    const parsedSpeed = Number(speed.state);
-    const speedValue = Number.isFinite(parsedSpeed) ? parsedSpeed : min;
     const graphEntity = this._config.graph_entity || this._config.main_temperature;
     const outsideGraphEntity = this._config.outside_graph_entity || 'weather.met_no_46_809522487703276_23_573234587961565';
     const graphColor = this._cssColor(this._config.graph_color, 'var(--accent-color)');
@@ -124,16 +117,8 @@ class VevorBlynkCard extends HTMLElement {
           </div>
           ${graph}
           ${outsideGraph}
-          <div class="speed">
-            <div class="speed-label">Vevor speed</div>
-            <button data-action="decrease" ${speedValue <= min ? 'disabled' : ''}>−</button>
-                <div class="speed-value">${this._esc(speedValue)}</div>
-            <button data-action="increase" ${speedValue >= max ? 'disabled' : ''}>+</button>
-          </div>
         </div>
       </ha-card>`;
-    root.querySelector('[data-action="decrease"]')?.addEventListener('click', () => this._setSpeed(speedValue - step));
-    root.querySelector('[data-action="increase"]')?.addEventListener('click', () => this._setSpeed(speedValue + step));
     root.querySelector('[data-action="power"]')?.addEventListener('click', () => this._toggleHeater(heater));
     root.querySelector('[data-action="target-decrease"]')?.addEventListener('click', () => this._setTarget(targetValue - targetStep));
     root.querySelector('[data-action="target-increase"]')?.addEventListener('click', () => this._setTarget(targetValue + targetStep));
@@ -210,15 +195,6 @@ class VevorBlynkCard extends HTMLElement {
     return `<div class="graph" style="--graph-color:${this._esc(color || 'var(--accent-color)')}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
   }
 
-  _setSpeed(value) {
-    const state = this._hass.states[this._config.speed];
-    const min = Number(state.attributes.min ?? 0);
-    const max = Number(state.attributes.max ?? 10);
-    const numericValue = Number(value);
-    const safeValue = Number.isFinite(numericValue) ? numericValue : min;
-    this._hass.callService('number', 'set_value', { entity_id: this._config.speed, value: Math.max(min, Math.min(max, safeValue)) });
-  }
-
   _toggleHeater(state) {
     const domain = this._config.heater.split('.')[0];
     const service = ['input_boolean', 'switch'].includes(domain)
@@ -284,7 +260,6 @@ class VevorBlynkCardEditor extends HTMLElement {
       { name: 'name', label: 'Card name', selector: { text: {} } },
       { name: 'main_temperature', label: 'Main temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
       { name: 'thermostat', label: 'Thermostat / selectable value', selector: { entity: {} } },
-      { name: 'speed', label: 'Vevor speed', selector: { entity: { domain: 'number' } } },
       { name: 'heater', label: 'Heater state (on/off)', selector: { entity: {} } },
       { name: 'mode', label: 'Auto/manual mode', selector: { entity: { domain: 'input_select' } } },
       { name: 'graph_entity', label: 'Graph entity', selector: { entity: {} } },
@@ -413,10 +388,11 @@ class VevorFuelBurnerCardEditor extends HTMLElement {
   }
 }
 
+customElements.define('thermostat-card', VevorBlynkCard);
 customElements.define('vevor-blynk-card', VevorBlynkCard);
 customElements.define('vevor-blynk-card-editor', VevorBlynkCardEditor);
 customElements.define('vevor-fuel-burner-card', VevorFuelBurnerCard);
 customElements.define('vevor-fuel-burner-card-editor', VevorFuelBurnerCardEditor);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'vevor-blynk-card', name: 'Vevor Blynk', description: 'Temperature, target and Vevor speed controls.' });
+window.customCards.push({ type: 'thermostat-card', name: 'Thermostat', description: 'Temperature, target and heater controls.' });
 window.customCards.push({ type: 'vevor-fuel-burner-card', name: 'Vevor fuel burner', description: 'Power, fuel consumption, fuel remaining and speed.' });
