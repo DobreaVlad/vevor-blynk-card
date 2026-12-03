@@ -62,9 +62,10 @@ class VevorBlynkCard extends HTMLElement {
       return;
     }
 
-    const unit = main.attributes.unit_of_measurement || '°C';
+    const unit = ['°C', 'C'].includes(main.attributes.unit_of_measurement) ? '°' : (main.attributes.unit_of_measurement || '°');
     const target = thermostat.attributes.temperature ?? thermostat.state;
-    const targetUnit = thermostat.attributes.unit_of_measurement || thermostat.attributes.temperature_unit || '';
+    const rawTargetUnit = thermostat.attributes.unit_of_measurement || thermostat.attributes.temperature_unit || '';
+    const targetUnit = ['°C', 'C'].includes(rawTargetUnit) ? '°' : rawTargetUnit;
     const targetParsed = Number(target);
     const targetValue = Number.isFinite(targetParsed) ? targetParsed : null;
     const targetStep = Number(thermostat.attributes.step || thermostat.attributes.target_temp_step || 1);
