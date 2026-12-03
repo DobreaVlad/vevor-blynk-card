@@ -130,7 +130,7 @@ class VevorBlynkCard extends HTMLElement {
         .graph-axis { display:flex; justify-content:space-between; margin:-10px 0 8px; color:var(--secondary-text-color); font-size:.68rem; }
         .graph-plot { position:relative; display:block; }
         .graph-plot .graph { width:100%; }
-        .graph-scale { position:absolute; z-index:2; inset:5px auto 4px 4px; display:flex; flex-direction:column; justify-content:space-between; padding:0; color:var(--secondary-text-color); font-size:.68rem; white-space:nowrap; pointer-events:none; text-shadow:0 1px 3px var(--ha-card-background, var(--card-background-color)); }
+        .graph-scale { position:absolute; z-index:2; inset:5px auto 4px 0; display:flex; flex-direction:column; justify-content:space-between; padding:0; color:var(--secondary-text-color); font-size:.68rem; white-space:nowrap; pointer-events:none; text-align:left; text-shadow:0 1px 3px var(--ha-card-background, var(--card-background-color)); }
         .graph svg { display:block; width:100%; height:100%; overflow:visible; }
         .graph .area { opacity:.32; }
         .graph .line { fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
