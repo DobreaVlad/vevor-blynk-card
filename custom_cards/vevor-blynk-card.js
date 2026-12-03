@@ -127,10 +127,10 @@ class VevorBlynkCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="wrap">
-          <div class="header"></div>
+          <div class="header"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span></div>
           <div class="temps">
             <div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>
-          <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? `<span class="heater-state" title="Heater"><span class="heater-indicator ${heaterOn ? 'on' : ''}"><ha-icon icon="mdi:fire"></ha-icon></span></span><span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
+          <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? `<span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
           </div>
           ${graph}
           ${outsideGraph}
