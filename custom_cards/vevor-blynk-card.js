@@ -99,6 +99,10 @@ class VevorBlynkCard extends HTMLElement {
         .main small { font-size:.38em; font-weight:500; color:var(--secondary-text-color); }
         .target { margin-left:auto; text-align:right; color:var(--secondary-text-color); font-size:1rem; }
         .target strong { display:block; color:var(--primary-text-color); font-size:1.85rem; line-height:1.1; margin-top:5px; }
+        .heater-state { display:flex; justify-content:flex-end; align-items:center; min-height:32px; }
+        .heater-indicator { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+        .heater-indicator.on { background:var(--accent-color); color:var(--text-primary-color, #fff); }
+        .heater-indicator ha-icon { --mdc-icon-size:20px; }
         .target-controls { display:flex; justify-content:flex-end; gap:6px; margin-top:7px; }
         .target-controls button { min-width:30px; height:26px; font-size:1rem; }
         .manual-toggle { display:flex; justify-content:flex-end; gap:4px; margin-top:8px; }
@@ -126,7 +130,7 @@ class VevorBlynkCard extends HTMLElement {
           <div class="header"></div>
           <div class="temps">
             <div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>
-            <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? 'Heater' : 'Target value'}${manual ? `<span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
+          <div class="target"><div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div>${manual ? `<span class="heater-state" title="Heater"><span class="heater-indicator ${heaterOn ? 'on' : ''}"><ha-icon icon="mdi:fire"></ha-icon></span></span><span class="manual-toggle"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on">On</button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off">Off</button></span>` : 'Target value'}${manual ? '' : `<strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong><span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}</div>
           </div>
           ${graph}
           ${outsideGraph}
