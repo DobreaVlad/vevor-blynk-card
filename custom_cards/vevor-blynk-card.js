@@ -85,8 +85,9 @@ class VevorBlynkCard extends HTMLElement {
     const graphGradientStrength = Number(this._config.graph_gradient_strength ?? 0.7);
     const graphTitle = this._config.graph_title || 'Temperature history';
     const outsideGraphTitle = this._config.outside_graph_title || 'Outside temperature history';
-    const graph = this._renderGraph(this._history?.main, graphTitle, main, graphColor, graphGradientStrength, true);
-    const outsideGraph = this._renderGraph(this._history?.outside, outsideGraphTitle, this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength, false);
+    const graph = this._renderGraph(this._history?.main, graphTitle, main, graphColor, graphGradientStrength);
+    const graphAxis = this._renderGraphAxis(this._history?.main);
+    const outsideGraph = this._renderGraph(this._history?.outside, outsideGraphTitle, this._hass?.states?.[outsideGraphEntity], outsideGraphColor, graphGradientStrength);
     root.innerHTML = `
       <style>
         :host { display:block; }
@@ -130,6 +131,7 @@ class VevorBlynkCard extends HTMLElement {
         .graph-block:last-of-type .graph { margin-bottom:0; }
         .graph-title { margin:0; color:var(--secondary-text-color); font-size:.78rem; line-height:1.1; transform:translateY(6px); }
         .graph-axis { display:flex; justify-content:space-between; margin:-7px 0 8px; color:var(--secondary-text-color); font-size:.68rem; }
+        .shared-graph-axis { margin:-8px 0 0; }
         .graph-plot { position:relative; display:block; }
         .graph-plot .graph { width:100%; }
         .graph-scale { position:absolute; z-index:2; inset:8px auto 1px 0; display:flex; flex-direction:column; justify-content:space-between; padding:0; color:var(--secondary-text-color); font-size:.68rem; white-space:nowrap; pointer-events:none; text-align:left; text-shadow:0 1px 3px var(--ha-card-background, var(--card-background-color)); }
@@ -150,6 +152,7 @@ class VevorBlynkCard extends HTMLElement {
             <div class="main-column"><div class="main-reading"><div class="main-gauge" style="--gauge-color:${gaugeColor}"><div class="main-gauge-content"><span class="heater-indicator ${heaterOn ? 'on' : ''}" title="Heating"><ha-icon icon="mdi:fire"></ha-icon></span><div class="main">${this._esc(main.state)} <small>${this._esc(unit)}</small></div>${manual ? '' : `<div class="target-inside"><strong>${target == null ? '—' : `${this._esc(target)} ${this._esc(targetUnit)}`}</strong></div>`}</div></div></div>${manual ? `<span class="target-controls manual-controls"><button class="${heaterOn ? 'active' : ''}" data-action="heater-on" title="Turn heater on"><ha-icon icon="mdi:fire"></ha-icon></button><button class="${heaterOn ? '' : 'active'}" data-action="heater-off" title="Turn heater off"><ha-icon icon="mdi:power-off"></ha-icon></button></span>` : `<span class="target-controls"><button data-action="target-decrease">−</button><button data-action="target-increase">+</button></span>`}<div class="mode target-mode"><button class="${manual ? '' : 'selected'}" data-action="auto">Auto</button><button class="${manual ? 'selected' : ''}" data-action="manual">Manual</button></div></div>
           </div>
           ${graph}
+          ${graphAxis}
           ${outsideGraph}
         </div>
       </ha-card>`;
@@ -193,7 +196,7 @@ class VevorBlynkCard extends HTMLElement {
     }).finally(() => { this._historyLoading[slot] = false; });
   }
 
-  _renderGraph(history, label, fallbackState, color, gradientStrength = 0.7, showAxis = true) {
+  _renderGraph(history, label, fallbackState, color, gradientStrength = 0.7) {
     let values = (history || []).map((item) => {
       const stateValue = Number(item.state);
       if (Number.isFinite(stateValue)) return stateValue;
@@ -227,14 +230,17 @@ class VevorBlynkCard extends HTMLElement {
     const areaPath = `${linePath} L 300 76 L 0 76 Z`;
     const gradientId = `vevor-${this._graphInstanceId || 0}-${label.includes('Outside') ? 'outside' : 'main'}-gradient`;
     const opacity = Math.max(0, Math.min(1, Number.isFinite(Number(gradientStrength)) ? Number(gradientStrength) : 0.7));
-    const timestamps = this._graphTimeLabels(history);
-    const axis = timestamps.map((time) => `<span>${this._esc(time)}</span>`).join('');
     const graphColorValue = this._esc(color || 'var(--accent-color)');
     const rawUnit = fallbackState?.attributes?.unit_of_measurement || '';
     const unit = ['°C', 'C'].includes(rawUnit) ? '°' : (rawUnit || '°');
     const scale = `<div class="graph-scale"><span>${max.toFixed(0)}${this._esc(unit)}</span><span>${min.toFixed(0)}${this._esc(unit)}</span></div>`;
     const graphMarkup = `<div class="graph" style="--graph-color:${graphColorValue}" aria-label="${this._esc(label)}"><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${graphColorValue}" stop-opacity="${opacity}"></stop><stop offset="100%" stop-color="${graphColorValue}" stop-opacity="0"></stop></linearGradient></defs><line x1="0" y1="8" x2="300" y2="8"></line><line x1="0" y1="76" x2="300" y2="76"></line><path class="area" style="fill:url(#${gradientId})" d="${areaPath}"></path><path class="line" d="${linePath}"></path></svg></div>`;
-    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${scale}${graphMarkup}</div>${showAxis ? `<div class="graph-axis">${axis}</div>` : ''}</div>`;
+    return `<div class="graph-block"><div class="graph-title">${this._esc(label)}</div><div class="graph-plot">${scale}${graphMarkup}</div></div>`;
+  }
+
+  _renderGraphAxis(history) {
+    const axis = this._graphTimeLabels(history).map((time) => `<span>${this._esc(time)}</span>`).join('');
+    return `<div class="graph-axis shared-graph-axis">${axis}</div>`;
   }
 
   _graphTimeLabels(history) {
